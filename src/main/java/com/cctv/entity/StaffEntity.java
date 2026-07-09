@@ -10,8 +10,8 @@ public class StaffEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Long id;
+    @Column(name = "employee_prime_id")
+    private Long employeePrimeId;
 
     @Column(name = "emp_id", unique = true, nullable = false, length = 50)
     private String empId;
@@ -79,8 +79,15 @@ public class StaffEntity {
     }
 
     // Getters and Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+
+
+    public Long getEmployeePrimeId() {
+        return employeePrimeId;
+    }
+
+    public void setEmployeePrimeId(Long employeePrimeId) {
+        this.employeePrimeId = employeePrimeId;
+    }
 
     public String getEmpId() { return empId; }
     public void setEmpId(String empId) { this.empId = empId; }

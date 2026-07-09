@@ -22,7 +22,6 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -92,7 +91,9 @@ public class CompanyServiceImpl implements CompanyService {
         log.debug("Computing dashboard stats");
         List<CompanyResponseDto> all = findAll(null, null, null);
 
-        long totalCameras = all.stream().mapToLong(CompanyResponseDto::getTotalCameras).sum();
+        long totalCameras = all.stream()
+                .mapToLong(c -> c.getTotalCameras() == null ? 0L : c.getTotalCameras())
+                .sum();
         long amcActive = all.stream().filter(c -> "Active".equals(c.getAmcStatus())).count();
         long amcExpired = all.stream().filter(c -> "Expired".equals(c.getAmcStatus())).count();
         long warrantySoon = all.stream().filter(c -> "Expiring Soon".equals(c.getWarrantyStatus())).count();
@@ -151,21 +152,33 @@ public class CompanyServiceImpl implements CompanyService {
         validateDateRanges(company.getAmcStartDate(), company.getAmcEndDate(),
                 company.getWarrantyStartDate(), company.getWarrantyEndDate());
 
+        // Departments (+ nested cameras) are replaced together, since cameras
+        // now live inside each department, not as a separate top-level list.
         if (req.getDepartments() != null) {
             validateNoDuplicatePicIds(req.getDepartments());
-            company.clearDepartments();
-            for (DepartmentDto d : req.getDepartments()) {
-                company.addDepartment(toDepartmentEntity(d));
-            }
-            log.debug("companyId {} → departments replaced, count: {}", id, req.getDepartments().size());
-        }
-        if (req.getCameraDetails() != null) {
-            validateCameraCounts(req.getCameraDetails());
             company.clearCameraDetails();
-            for (CameraDetailDto c : req.getCameraDetails()) {
-                company.addCameraDetail(toCameraEntity(c));
+            company.clearDepartments();
+
+            for (DepartmentDto d : req.getDepartments()) {
+                DepartmentEntity deptEntity = new DepartmentEntity(d.getDeptName(), d.getPicId());
+                company.addDepartment(deptEntity);
+
+                if (d.getCameras() != null) {
+                    for (CameraDetailDto camDto : d.getCameras()) {
+                        if (camDto.getCameraName() == null || camDto.getCameraName().isBlank()) {
+                            log.warn("Skipping camera with blank name under department '{}' (companyId={})",
+                                    d.getDeptName(), id);
+                            continue;
+                        }
+                        CameraDetailEntity camEntity = new CameraDetailEntity();
+                        camEntity.setCameraName(camDto.getCameraName());
+                        camEntity.setCameraAngle(camDto.getCameraAngle());
+                        camEntity.setCameraType(camDto.getCameraType());
+                        deptEntity.addCamera(camEntity);
+                    }
+                }
             }
-            log.debug("companyId {} → camera details replaced, count: {}", id, req.getCameraDetails().size());
+            log.debug("companyId {} → departments+cameras replaced, dept count: {}", id, req.getDepartments().size());
         }
 
         CompanyEntity saved = repository.save(company);
@@ -216,9 +229,6 @@ public class CompanyServiceImpl implements CompanyService {
 
         if (req.getDepartments() != null) {
             validateNoDuplicatePicIds(req.getDepartments());
-        }
-        if (req.getCameraDetails() != null) {
-            validateCameraCounts(req.getCameraDetails());
         }
     }
 
@@ -273,15 +283,6 @@ public class CompanyServiceImpl implements CompanyService {
         }
     }
 
-    private void validateCameraCounts(List<CameraDetailDto> cameras) {
-        for (CameraDetailDto c : cameras) {
-            if (c.getCameraCount() != null && c.getCameraCount() < 0) {
-                log.warn("Rejected negative camera_count for camera: '{}'", c.getCameraName());
-                throw new BusinessRuleException("camera_count cannot be negative for camera: " + c.getCameraName());
-            }
-        }
-    }
-
     private boolean matchesAmcFilter(CompanyResponseDto c, String amcStatus) {
         return amcStatus == null || amcStatus.isBlank() || amcStatus.equalsIgnoreCase(c.getAmcStatus());
     }
@@ -302,6 +303,12 @@ public class CompanyServiceImpl implements CompanyService {
                 });
     }
 
+    /**
+     * Applies all scalar fields + rebuilds departments and their nested cameras.
+     * Cameras are always created via department.addCamera(...) so that both the
+     * department-side list and the company-level derived cameraDetails list
+     * stay in sync (see DepartmentEntity.addCamera / CompanyEntity.addCameraDetail).
+     */
     private void applyRequestToEntity(CompanyRequestDto req, CompanyEntity company) {
         company.setCompanyName(req.getCompanyName());
         company.setContactPerson(req.getContactPerson());
@@ -316,41 +323,49 @@ public class CompanyServiceImpl implements CompanyService {
         company.setVendorName(req.getVendorName());
         company.setNotes(req.getNotes());
 
+        company.clearCameraDetails(); // clear derived list first (safety, avoids stale refs)
         company.clearDepartments();
+
         if (req.getDepartments() != null) {
             for (DepartmentDto d : req.getDepartments()) {
-                company.addDepartment(toDepartmentEntity(d));
+                if (d.getDeptName() == null || d.getDeptName().isBlank()) {
+                    log.warn("Skipping department with blank name for company '{}'", req.getCompanyName());
+                    continue;
+                }
+
+                DepartmentEntity deptEntity = new DepartmentEntity(d.getDeptName(), d.getPicId());
+                company.addDepartment(deptEntity); // links dept -> company first
+
+                if (d.getCameras() != null) {
+                    for (CameraDetailDto camDto : d.getCameras()) {
+                        if (camDto.getCameraName() == null || camDto.getCameraName().isBlank()) {
+                            log.warn("Skipping camera with blank name under department '{}'", d.getDeptName());
+                            continue;
+                        }
+                        CameraDetailEntity camEntity = new CameraDetailEntity();
+                        camEntity.setCameraName(camDto.getCameraName());
+                        camEntity.setCameraAngle(camDto.getCameraAngle());
+                        camEntity.setCameraType(camDto.getCameraType());
+                        deptEntity.addCamera(camEntity); // links camera -> dept + company
+                    }
+                }
             }
         }
-
-        company.clearCameraDetails();
-        if (req.getCameraDetails() != null) {
-            for (CameraDetailDto c : req.getCameraDetails()) {
-                company.addCameraDetail(toCameraEntity(c));
-            }
-        }
-    }
-
-    private DepartmentEntity toDepartmentEntity(DepartmentDto d) {
-        return new DepartmentEntity(d.getDeptName(), d.getPicId());
-    }
-
-    private CameraDetailEntity toCameraEntity(CameraDetailDto c) {
-        Integer count = c.getCameraCount() == null ? 0 : c.getCameraCount();
-        return new CameraDetailEntity(c.getCameraName(), count);
     }
 
     private CompanyResponseDto toResponseDto(CompanyEntity c) {
         List<DepartmentDto> depts = c.getDepartments().stream()
-                .map(d -> new DepartmentDto(d.getId(), d.getDeptName(), d.getPicId()))
+                .map(d -> {
+                    List<CameraDetailDto> camDtos = d.getCameras().stream()
+                            .map(cam -> new CameraDetailDto(cam.getId(), cam.getCameraName(),
+                                    cam.getCameraAngle(), cam.getCameraType()))
+                            .collect(Collectors.toList());
+                    return new DepartmentDto(d.getId(), d.getDeptName(), d.getPicId(), camDtos);
+                })
                 .collect(Collectors.toList());
 
-        List<CameraDetailDto> cams = c.getCameraDetails().stream()
-                .map(cam -> new CameraDetailDto(cam.getId(), cam.getCameraName(), cam.getCameraCount()))
-                .collect(Collectors.toList());
-
-        int totalCameras = cams.stream()
-                .mapToInt(cam -> Optional.ofNullable(cam.getCameraCount()).orElse(0))
+        int totalCameras = depts.stream()
+                .mapToInt(d -> d.getCameras() == null ? 0 : d.getCameras().size())
                 .sum();
 
         CompanyResponseDto dto = new CompanyResponseDto();
@@ -370,7 +385,6 @@ public class CompanyServiceImpl implements CompanyService {
         dto.setWarrantyStatus(computeWarrantyStatus(c));
         dto.setNotes(c.getNotes());
         dto.setDepartments(depts);
-        dto.setCameraDetails(cams);
         dto.setTotalCameras(totalCameras);
         dto.setCreatedAt(c.getCreatedAt());
         dto.setUpdatedAt(c.getUpdatedAt());

@@ -30,7 +30,7 @@ public class CompanyResponseDto {
     private String notes;
 
     private List<DepartmentDto> departments;
-    private List<CameraDetailDto> cameraDetails;
+//    private List<CameraDetailDto> cameraDetails;
     private Integer totalCameras;
 
     private LocalDateTime createdAt;
@@ -167,13 +167,13 @@ public class CompanyResponseDto {
         this.departments = departments;
     }
 
-    public List<CameraDetailDto> getCameraDetails() {
-        return cameraDetails;
-    }
-
-    public void setCameraDetails(List<CameraDetailDto> cameraDetails) {
-        this.cameraDetails = cameraDetails;
-    }
+//    public List<CameraDetailDto> getCameraDetails() {
+//        return cameraDetails;
+//    }
+//
+//    public void setCameraDetails(List<CameraDetailDto> cameraDetails) {
+//        this.cameraDetails = cameraDetails;
+//    }
 
     public Integer getTotalCameras() {
         return totalCameras;

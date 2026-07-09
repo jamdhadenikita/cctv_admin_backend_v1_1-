@@ -59,7 +59,7 @@ public class CompanyEntity {
     private List<DepartmentEntity> departments = new ArrayList<>();
 
     @OneToMany(mappedBy = "company", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @JsonManagedReference
+    @JsonManagedReference(value = "company-camera")
     private List<CameraDetailEntity> cameraDetails = new ArrayList<>();
 
     @Column(name = "created_at", updatable = false)
@@ -67,6 +67,8 @@ public class CompanyEntity {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+
 
     public CompanyEntity() {
     }

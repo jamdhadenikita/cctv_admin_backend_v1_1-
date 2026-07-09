@@ -57,7 +57,7 @@ public class StaffServiceImpl implements StaffService {
         }
 
         StaffEntity saved = repository.save(entity);
-        log.info("Staff created with ID: {}, EmpID: {}", saved.getId(), saved.getEmpId());
+        log.info("Staff created with ID: {}, EmpID: {}", saved.getEmployeePrimeId(), saved.getEmpId());
 
         return toResponseDto(saved);
     }
@@ -92,7 +92,7 @@ public class StaffServiceImpl implements StaffService {
         // If password is not provided, keep existing encrypted password
 
         StaffEntity updated = repository.save(entity);
-        log.info("Staff updated: {}", updated.getId());
+        log.info("Staff updated: {}", updated.getEmployeePrimeId());
 
         return toResponseDto(updated);
     }
@@ -139,7 +139,7 @@ public class StaffServiceImpl implements StaffService {
         }
 
         StaffEntity updated = repository.save(entity);
-        log.info("Staff patched: {}", updated.getId());
+        log.info("Staff patched: {}", updated.getEmployeePrimeId());
 
         return toResponseDto(updated);
     }
@@ -213,7 +213,7 @@ public class StaffServiceImpl implements StaffService {
                 }
             } else {
                 StaffEntity existing = repository.findByEmail(request.getEmail()).orElse(null);
-                if (existing != null && !existing.getId().equals(excludingId)) {
+                if (existing != null && !existing.getEmployeePrimeId().equals(excludingId)) {
                     throw new DuplicateResourceException("Email already exists: " + request.getEmail());
                 }
             }
@@ -226,7 +226,7 @@ public class StaffServiceImpl implements StaffService {
                 }
             } else {
                 StaffEntity existing = repository.findByMobile(request.getMobile()).orElse(null);
-                if (existing != null && !existing.getId().equals(excludingId)) {
+                if (existing != null && !existing.getEmployeePrimeId().equals(excludingId)) {
                     throw new DuplicateResourceException("Mobile number already exists: " + request.getMobile());
                 }
             }
@@ -287,7 +287,7 @@ public class StaffServiceImpl implements StaffService {
 
     private StaffResponseDto toResponseDto(StaffEntity entity) {
         StaffResponseDto dto = new StaffResponseDto();
-        dto.setId(entity.getId());
+        dto.setId(entity.getEmployeePrimeId());
         dto.setEmpId(entity.getEmpId());
         dto.setFirstName(entity.getFirstName());
         dto.setMiddleName(entity.getMiddleName());
