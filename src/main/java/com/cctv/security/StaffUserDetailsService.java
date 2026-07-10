@@ -30,12 +30,13 @@ public class StaffUserDetailsService implements UserDetailsService {
      */
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        logger.debug("Loading staff by mobile: {}", username);
+        logger.debug("Loading staff by empId or mobile: {}", username);
 
-        StaffEntity staff = staffRepository.findByMobile(username)
+        StaffEntity staff = staffRepository.findByEmpId(username)
+                .or(() -> staffRepository.findByMobile(username))
                 .orElseThrow(() -> {
-                    logger.warn("Staff not found with mobile: {}", username);
-                    return new UsernameNotFoundException("Staff not found with mobile: " + username);
+                    logger.warn("Staff not found with empId or mobile: {}", username);
+                    return new UsernameNotFoundException("Staff not found: " + username);
                 });
 
         logger.debug("Staff loaded: {} (status={})", username, staff.getStatus());

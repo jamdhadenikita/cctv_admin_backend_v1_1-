@@ -79,8 +79,7 @@ public class StaffAuthController {
     }
 
 
-    // â”€â”€ Cookie helpers (identical policy to AuthController) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
+    // Cookie helpers (identical policy to AuthController)
     private ResponseCookie buildCookie(String name, String value, String path, long maxAgeMs) {
         return ResponseCookie.from(name, value)
                 .httpOnly(true)
@@ -101,8 +100,7 @@ public class StaffAuthController {
                 .build();
     }
 
-    // â”€â”€ POST /api/Staff/auth/login â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
+    // POST /api/Staff/auth/login
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> request,
                                    HttpServletResponse response) {
@@ -179,8 +177,7 @@ public class StaffAuthController {
         }
     }
 
-    // â”€â”€ POST /api/Staff/auth/refresh â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
+    // POST /api/Staff/auth/refresh
     @PostMapping("/refresh")
     public ResponseEntity<?> refresh(HttpServletRequest request,
                                      HttpServletResponse response) {
@@ -225,8 +222,7 @@ public class StaffAuthController {
         }
     }
 
-    // â”€â”€ POST /api/Staff/auth/logout â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
+    // POST /api/Staff/auth/logout
     @PostMapping("/logout")
     public ResponseEntity<?> logout(HttpServletResponse response) {
 
