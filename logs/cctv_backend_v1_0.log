@@ -3314,3 +3314,8 @@ org.springframework.security.core.userdetails.UsernameNotFoundException: Staff n
 2026-07-10T15:20:53.919+05:30 DEBUG 20680 --- [CCTV-management] [http-nio-5000-exec-5] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Using 'application/json', given [*/*] and supported [application/json, application/*+json]
 2026-07-10T15:20:53.919+05:30 DEBUG 20680 --- [CCTV-management] [http-nio-5000-exec-5] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Writing [com.cctv.dto.request.CompanyStatsDto@657f6c64]
 2026-07-10T15:20:53.920+05:30 DEBUG 20680 --- [CCTV-management] [http-nio-5000-exec-5] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-07-10T15:50:07.303+05:30  INFO 20680 --- [CCTV-management] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-07-10T15:50:07.311+05:30  INFO 20680 --- [CCTV-management] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-07-10T15:50:07.317+05:30  INFO 20680 --- [CCTV-management] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-07-10T15:50:07.321+05:30  INFO 20680 --- [CCTV-management] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-07-10T15:50:07.324+05:30  INFO 20680 --- [CCTV-management] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
