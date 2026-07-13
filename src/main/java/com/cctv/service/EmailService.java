@@ -1,4 +1,7 @@
 package com.cctv.service;
 
-public class EmailService {
+
+public interface EmailService {
+
+    void sendOtpEmail(String toEmail, String subject, String message);
 }

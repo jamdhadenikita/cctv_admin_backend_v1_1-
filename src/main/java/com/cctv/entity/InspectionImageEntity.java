@@ -25,7 +25,7 @@ public class InspectionImageEntity {
     private String contentType; // image/jpeg, image/png etc.
 
     @Lob
-    @Column(name = "image_data", columnDefinition = "BLOB", nullable = false)
+    @Column(name = "image_data", columnDefinition = "MEDIUMBLOB")
     private byte[] imageData;
 
     @Column(name = "file_size")
